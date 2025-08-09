@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slot Game Website</title>
+    <!-- Google Fonts for Inter and Kantumruy Pro (Khmer) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Kantumruy Pro', 'Inter', sans-serif;
+            background-color: #0f172a; /* Slate 900 for dark background */
+            color: #e2e8f0; /* Lighter text color */
+        }
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+        .text-shadow-sm {
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        .text-shadow-md {
+            text-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06);
+        }
+        /* New background animation for the banner container */
+        #banner-slider {
+            position: relative;
+            overflow: hidden;
+        }
+
+        #banner-slider::before {
+            content: '';
+            position: absolute;
+            inset: -50%;
+            background: linear-gradient(45deg, #1f2937, #3b0764, #1f2937, #f0abfc);
+            background-size: 400% 400%;
+            animation: moveGradient 15s ease-in-out infinite alternate;
+            z-index: 0;
+        }
+
+        .banner-slide {
+            position: relative; /* Ensure slide is on top of pseudo-element */
+            display: none;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 1s ease-in-out, transform 1s ease-in-out;
+            z-index: 1; /* Make sure the image is above the animated background */
+        }
+        .banner-slide.active {
+            display: block;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        @keyframes moveGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Custom modal styles for confirmation message */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #1f2937;
+            margin: auto;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.5);
+            color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-gray-200">
+
+    <!-- Header -->
+    <header class="bg-gray-800 shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-4 py-4 flex items-center justify-between">
+            <!-- Logo that links to homepage -->
+            <a href="#" onclick="showPage('homepage')">
+                <img src="https://www.ibet99kh.com/imgs/logo.png" alt="MySlot Logo" class="h-16">
+            </a>
+            <div class="flex items-center space-x-6">
+                <!-- Navigation links visible after login -->
+                <div id="logged-in-nav" class="hidden items-center space-x-6">
+                    <a href="#" class="text-gray-400 hover:text-fuchsia-400 transition-colors" onclick="showPage('homepage')">ទំព័រដើម</a>
+                    <a href="#" class="text-gray-400 hover:text-fuchsia-400 transition-colors" onclick="showPage('jili')">JILI Games</a>
+                    <a href="#" class="text-gray-400 hover:text-fuchsia-400 transition-colors" onclick="showPage('pragmaticplay')">Pragmatic Play</a>
+                </div>
+                <!-- User info and logout button visible after login -->
+                <div id="user-info-container" class="hidden items-center space-x-4">
+                    <div class="text-right">
+                        <span id="welcome-message" class="block text-sm"></span>
+                        <span id="credit-display" class="block text-lg font-bold text-fuchsia-400"></span>
+                    </div>
+                    <button class="bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-semibold py-2 px-4 rounded-full transition-colors" onclick="showPage('credit-management')">បញ្ចូល/ដក</button>
+                    <button class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-full transition-colors" onclick="handleLogout()">Logout</button>
+                </div>
+                <!-- Login button visible before login -->
+                <a id="login-nav-link" href="#" class="bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-semibold py-2 px-4 rounded-full transition-colors" onclick="showPage('login')">Login</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Homepage (hidden initially) -->
+        <section id="homepage" class="page">
+            <!-- Banner Slider with Images -->
+            <div id="banner-slider" class="relative w-full overflow-hidden rounded-xl shadow-lg mb-8 h-64 md:h-96">
+                <!-- Banner 1 -->
+                <div class="banner-slide active absolute inset-0">
+                    <img src="https://www.ibet99kh.com/images/1750747763.6.png" alt="រូបភាពផ្សព្វផ្សាយហ្គេមស្លុតលេខ ១" class="w-full h-full object-cover">
+                </div>
+                <!-- Banner 2 -->
+                <div class="banner-slide absolute inset-0">
+                    <img src="https://www.ibet99kh.com/images/1750747677.7.png" alt="រូបភាពផ្សព្វផ្សាយហ្គេម JILI" class="w-full h-full object-cover">
+                </div>
+                <!-- Banner 3 -->
+                <div class="banner-slide absolute inset-0">
+                    <img src="https://www.ibet99kh.com/imgs/photo_2025-06-24_19-58-34.jpg" alt="រូបភាពហ្គេម Pragmatic Play ថ្មី" class="w-full h-full object-cover">
+                </div>
+                <!-- Banner 4 -->
+                <div class="banner-slide absolute inset-0">
+                    <img src="https://www.ibet99kh.com/imgs/photo_2025-06-24_19-56-44.jpg" alt="រូបភាពប្រាក់រង្វាន់ស្វាគមន៍" class="w-full h-full object-cover">
+                </div>
+            </div>
+            
+            <!-- JILI Games Section -->
+            <h3 class="text-3xl font-bold mb-6 text-fuchsia-400">JILI Games</h3>
+            <div id="jili-games-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- JILI games will be loaded here -->
+            </div>
+        </section>
+
+        <!-- JILI Games Listing Page (hidden initially) -->
+        <section id="jili" class="page">
+            <h2 class="text-3xl font-bold mb-6 text-fuchsia-400">JILI Games</h2>
+            <div id="jili-products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- JILI game cards will be dynamically loaded here -->
+            </div>
+        </section>
+
+        <!-- Pragmatic Play Listing Page (hidden initially) -->
+        <section id="pragmaticplay" class="page">
+            <h2 class="text-3xl font-bold mb-6 text-fuchsia-400">Pragmatic Play Games</h2>
+            <div id="pragmaticplay-products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- Pragmatic Play game cards will be dynamically loaded here -->
+            </div>
+        </section>
+
+        <!-- Login/Signup Page (visible on initial load) -->
+        <section id="login" class="page active">
+            <div class="bg-gray-800 rounded-xl shadow-lg p-8 max-w-md mx-auto">
+                <h2 class="text-3xl font-bold mb-6 text-center text-fuchsia-400">Login / Signup</h2>
+                <form id="login-form" class="space-y-4">
+                    <div>
+                        <label for="login-username" class="block text-sm font-medium text-gray-300">ឈ្មោះគណនី</label>
+                        <input type="text" id="login-username" name="username" placeholder="បញ្ចូលឈ្មោះគណនីរបស់អ្នក" class="mt-1 block w-full p-3 bg-gray-700 border border-gray-600 rounded-md shadow-sm focus:ring-fuchsia-500 focus:border-fuchsia-500 sm:text-sm text-gray-200">
+                    </div>
+                    <div>
+                        <label for="login-password" class="block text-sm font-medium text-gray-300">លេខសម្ងាត់</label>
+                        <input type="password" id="login-password" name="password" placeholder="បញ្ចូលលេខសម្ងាត់របស់អ្នក" class="mt-1 block w-full p-3 bg-gray-700 border border-gray-600 rounded-md shadow-sm focus:ring-fuchsia-500 focus:border-fuchsia-500 sm:text-sm text-gray-200">
+                    </div>
+                    <div class="text-center">
+                        <button type="submit" class="w-full bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-bold py-3 px-6 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-fuchsia-500 focus:ring-offset-2">Login</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Credit Management Page (hidden initially) -->
+        <section id="credit-management" class="page">
+            <div class="bg-gray-800 rounded-xl shadow-lg p-8 max-w-md mx-auto">
+                <h2 class="text-3xl font-bold mb-6 text-center text-fuchsia-400">គ្រប់គ្រងទឹកប្រាក់</h2>
+                <div class="flex flex-col items-center mb-6">
+                    <p class="text-xl">ចំនួនទឹកប្រាក់បច្ចុប្បន្ន:</p>
+                    <span id="current-credit-display" class="text-4xl font-bold text-fuchsia-400"></span>
+                </div>
+                <form id="credit-form" class="space-y-4">
+                    <div>
+                        <label for="credit-amount" class="block text-sm font-medium text-gray-300">បញ្ចូល/ដក ចំនួនទឹកប្រាក់</label>
+                        <input type="number" id="credit-amount" name="credit-amount" placeholder="បញ្ចូលចំនួនទឹកប្រាក់" class="mt-1 block w-full p-3 bg-gray-700 border border-gray-600 rounded-md shadow-sm focus:ring-fuchsia-500 focus:border-fuchsia-500 sm:text-sm text-gray-200" min="0">
+                    </div>
+                    <div class="flex justify-between space-x-4">
+                        <button type="button" class="w-1/2 bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-bold py-3 px-6 rounded-full transition-colors" onclick="addCredit()">ដាក់ប្រាក់</button>
+                        <button type="button" class="w-1/2 bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-full transition-colors" onclick="withdrawCredit()">ដកប្រាក់</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal for confirmation message -->
+    <div id="messageModal" class="modal">
+        <div class="modal-content">
+            <p id="modalMessage"></p>
+            <button onclick="closeModal()" class="mt-4 bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-bold py-2 px-4 rounded-full transition-colors">បិទ</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-400 py-6 text-center mt-auto">
+        <p>&copy; IBET99KH. រក្សាសិទ្ធិគ្រប់យ៉ាង។</p>
+    </footer>
+
+    <script>
+        // --- Global State ---
+        let user = {
+            isLoggedIn: false,
+            username: '',
+            credit: 0
+        };
+
+        // --- Game Data (unchanged) ---
+        const jiliGames = [
+            { id: 1, name: "Pirate Queen 2", imageUrl: "https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/kUhttyFF62N0mKDTzj6CDMCNTWOA5VcXnfTYEzEh.png", link: "https://jiligames.com/PlusIntro/461?showGame=true" },
+            { id: 2, name: "3 Charge Buffalo", imageUrl: "https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/rXvP8Jy0A3nRhuzK9ceAiU93fULEdpQK5DhxJ5kN.png", link: "https://jiligames.com/PlusIntro/460?showGame=true" },
+            { id: 3, name: "Fortune Coins", imageUrl: "https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/D3h7E0lfqlRgy0lmjPhZoHfp7DMH1HIo3poT00Ar.png", link: "https://jiligames.com/PlusIntro/523?showGame=true" },
+            { id: 4, name: "JRoma X Deluxe", imageUrl: "https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/FO3H2QACK3f70a7Yk3LaC0v1z3Q4Oj2OO769U9ix.png", link: "https://jiligames.com/PlusIntro/517?showGame=true" },
+            { id: 5, name: "Treasure Quest", imageUrl: "https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/5yJUdBrK3HtrgBS6iybXH30IswxQZ9kmCrcTVjH5.png", link: "https://jiligames.com/PlusIntro/307?showGame=true" },
+            { id: 6, name: "Golden Bank 2", imageUrl: "https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/KM0phT1Mg4rwUGFGhbWLY2xQI7Naf4xvqt865BUG.png", link: "https://jiligames.com/PlusIntro/378?showGame=true" },
+            { id: 7, name: "3 LUCKY LION", imageUrl: "https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/VW0qytjasKYoKsqhxyk01wwnhUa2O63orsB7yLvm.png", link: "https://jiligames.com/PlusIntro/463?showGame=true" },
+            { id: 8, name: "Fortune Gems 3", imageUrl: "https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/8lYBJBMzSLs2Rb6DTsHe4h8jmBfVeeUElsE8qbWa.png", link: "https://jiligames.com/PlusIntro/300?showGame=true" },
+            { id: 9, name: "Trial of Phoenix", imageUrl: "https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/N0ObtVvimsYAGsfVkhpnDiKjw9MyTd8rH4CpWuCj.png", link: "https://jiligames.com/PlusIntro/208?showGame=true" },
+            { id: 10, name: "Charge Buffalo Ascent", imageUrl: "https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/AumHgFmKxZ6LpHgzvK5gqbLZyvgeryiYiGp3uigq.png", link: "https://jiligames.com/PlusIntro/259?showGame=true" },
+            { id: 11, name: "Dabanggg", imageUrl: "https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/6783DU3wFo7b6LxkeDkOLOCLJ15XzCuLc8fNskGA.png", link: "https://jiligames.com/PlusIntro/239?showGame=true" },
+            { id: 12, name: "Fortune Gems 2", imageUrl: "https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/LGmOw0w4iklkLKXz81LfNjNFjDQw5IlZgRSULqy2.png", link: "https://jiligames.com/PlusIntro/223?showGame=true" },
+            { id: 13, name: "Happy Taxi", imageUrl: "https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/d3jhadDsYzjki9GA6izGTr7fCV1XKU66NYo3OGk8.png", link: "https://jiligames.com/PlusIntro/116?showGame=true" },
+            { id: 14, name: "Fortune Gems", imageUrl: "https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/7hnsYn70DF8p9aAUBr9tPoqMjSDbBxzvNhXdrgle.png", link: "https://jiligames.com/PlusIntro/109?showGame=true" }
+        ];
+
+        const pragmaticGames = [
+            { id: 1, name: "Master Gems", imageUrl: "https://hideousslots.com/wp-content/uploads/2025/07/Master-Gems-Logo-180x180.png", link: "https://www.pragmaticplay.com/en/games/master-gems/?gamelang=en&cur=USD" },
+            { id: 2, name: "Gem Trio", imageUrl: "https://cdn2.softswiss.net/i/s3/pragmaticexternal/GemTrio.webp", link: "https://www.pragmaticplay.com/en/games/gem-trio/?gamelang=en&cur=USD" },
+            { id: 3, name: "Gates of Hades", imageUrl: "https://olbgimages.co.uk/storage/gallery/slots/gates-of-hades-slot-thumbnail.png", link: "https://www.pragmaticplay.com/en/games/gates-of-hades/?gamelang=en&cur=USD" },
+            { id: 4, name: "Fortune of Aztec", imageUrl: "https://bfstatic.io/preview/9477221a99dc46d8a5f55a7a220bb79b@1x.jpeg", link: "https://www.pragmaticplay.com/en/games/fortune-of-aztec/?gamelang=en&cur=USD" },
+            { id: 5, name: "Eye of Spartacus", imageUrl: "https://bonkku.com/wp-content/uploads/2025/06/eye-of-spartacus.webp", link: "https://www.pragmaticplay.com/en/games/eye-of-spartacus/?gamelang=en&cur=USD" },
+            { id: 6, name: "Lucky Phoenix", imageUrl: "https://rotativka.com/en/wp-content/uploads/sites/3/2025/04/Lucky-Phoenix-Free-Play.jpg", link: "https://www.pragmaticplay.com/en/games/lucky-phoenix/?gamelang=en&cur=USD" }
+        ];
+
+        // --- DOM Elements ---
+        const pages = document.querySelectorAll('.page');
+        const jiliGamesGrid = document.getElementById('jili-games-grid');
+        const jiliProductsGrid = document.getElementById('jili-products-grid');
+        const pragmaticplayProductsGrid = document.getElementById('pragmaticplay-products-grid');
+        const loggedInNav = document.getElementById('logged-in-nav');
+        const userInfoContainer = document.getElementById('user-info-container');
+        const loginNavLink = document.getElementById('login-nav-link');
+        const welcomeMessageSpan = document.getElementById('welcome-message');
+        const creditDisplaySpan = document.getElementById('credit-display');
+        const currentCreditDisplaySpan = document.getElementById('current-credit-display');
+        const loginForm = document.getElementById('login-form');
+        const creditForm = document.getElementById('credit-form');
+        const creditAmountInput = document.getElementById('credit-amount');
+        const messageModal = document.getElementById('messageModal');
+        const modalMessage = document.getElementById('modalMessage');
+        
+        // --- Helper Functions ---
+        // មុខងារនេះសម្រាប់រក្សាទុកស្ថានភាពអ្នកប្រើប្រាស់ទៅក្នុង Local Storage
+        function saveUserState() {
+            localStorage.setItem('userState', JSON.stringify(user));
+        }
+
+        // មុខងារនេះសម្រាប់ទាញយកស្ថានភាពអ្នកប្រើប្រាស់ពី Local Storage
+        function loadUserState() {
+            const savedState = localStorage.getItem('userState');
+            if (savedState) {
+                user = JSON.parse(savedState);
+            }
+        }
+
+        function showPage(id) {
+            // Check if user is logged in before showing other pages
+            if (id !== 'login' && !user.isLoggedIn) {
+                showModal('សូម Login ដើម្បីបន្ត។');
+                id = 'login';
+            }
+            pages.forEach(page => page.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (id === 'credit-management') {
+                updateCreditDisplay();
+            }
+        }
+
+        function playSlotGame(link) {
+            window.open(link, '_blank');
+        }
+        
+        // Function to update the UI based on user state
+        function updateUI() {
+            if (user.isLoggedIn) {
+                loginNavLink.classList.add('hidden');
+                loggedInNav.classList.remove('hidden');
+                userInfoContainer.classList.remove('hidden');
+                welcomeMessageSpan.textContent = `សួស្តី, ${user.username}`;
+                creditDisplaySpan.textContent = `$${user.credit.toFixed(2)}`;
+                currentCreditDisplaySpan.textContent = `$${user.credit.toFixed(2)}`;
+                showPage('homepage'); // Show homepage after login
+            } else {
+                loginNavLink.classList.remove('hidden');
+                loggedInNav.classList.add('hidden');
+                userInfoContainer.classList.add('hidden');
+                showPage('login'); // Show login page when not logged in
+            }
+        }
+        
+        // Function to update only the credit display
+        function updateCreditDisplay() {
+            creditDisplaySpan.textContent = `$${user.credit.toFixed(2)}`;
+            currentCreditDisplaySpan.textContent = `$${user.credit.toFixed(2)}`;
+        }
+
+        // --- Rendering Functions ---
+        function renderGames(gameArray, container) {
+            container.innerHTML = '';
+            if (gameArray.length === 0) {
+                container.innerHTML = '<p class="col-span-full text-center text-gray-500">No games found.</p>';
+                return;
+            }
+            gameArray.forEach(game => {
+                const card = document.createElement('div');
+                card.className = 'bg-gray-800 rounded-xl shadow-lg overflow-hidden flex flex-col transition-transform transform hover:scale-105 hover:shadow-2xl duration-300';
+                card.innerHTML = `
+                    <div class="h-36 overflow-hidden">
+                        <img src="${game.imageUrl}" alt="${game.name}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-4 flex flex-col flex-grow">
+                        <h3 class="text-base font-semibold mb-1 flex-grow">${game.name}</h3>
+                        <div class="mt-3 flex justify-center">
+                            <button class="bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-sm font-bold py-2 px-4 rounded-full transition-colors" onclick="playSlotGame('${game.link}')">លេងហ្គេម</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // --- Banner Slider Logic ---
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.banner-slide');
+
+        function showNextSlide() {
+            if (!user.isLoggedIn) return; // Don't run the slider if not logged in
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }
+
+        // Start the banner slider
+        setInterval(showNextSlide, 5000);
+
+        // --- Login Page Logic ---
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value; // In a real app, this would be handled securely
+            
+            if (username && password) {
+                user.isLoggedIn = true;
+                user.username = username;
+                user.credit = 100; // Initial credit for new users
+                saveUserState(); // Save the new user state
+                updateUI();
+                showModal('បានចូលដោយជោគជ័យ!');
+            } else {
+                showModal('សូមបញ្ចូលឈ្មោះគណនី និងលេខសម្ងាត់។');
+            }
+        });
+
+        // Function to handle logout
+        function handleLogout() {
+            user.isLoggedIn = false;
+            user.username = '';
+            user.credit = 0;
+            localStorage.removeItem('userState'); // Remove user state from storage
+            updateUI();
+            showModal('អ្នកបាន Logout រួចរាល់ហើយ។');
+        }
+        
+        // Function to add credit
+        function addCredit() {
+            const amount = parseFloat(creditAmountInput.value);
+            if (amount > 0 && user.isLoggedIn) {
+                user.credit += amount;
+                saveUserState(); // Save the updated user state
+                updateCreditDisplay();
+                showModal(`ការដាក់ប្រាក់ $${amount.toFixed(2)} បានជោគជ័យ!`);
+                creditAmountInput.value = '';
+            } else {
+                showModal('សូមបញ្ចូលចំនួនទឹកប្រាក់ត្រឹមត្រូវ។');
+            }
+        }
+        
+        // Function to withdraw credit
+        function withdrawCredit() {
+            const amount = parseFloat(creditAmountInput.value);
+            if (amount > 0 && amount <= user.credit && user.isLoggedIn) {
+                user.credit -= amount;
+                saveUserState(); // Save the updated user state
+                updateCreditDisplay();
+                showModal(`ការដកប្រាក់ $${amount.toFixed(2)} បានជោគជ័យ!`);
+                creditAmountInput.value = '';
+            } else if (amount > user.credit) {
+                showModal('ចំនួនទឹកប្រាក់មិនគ្រប់គ្រាន់សម្រាប់ដក។');
+            } else {
+                showModal('សូមបញ្ចូលចំនួនទឹកប្រាក់ត្រឹមត្រូវ។');
+            }
+        }
+
+        function showModal(message) {
+            modalMessage.textContent = message;
+            messageModal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            messageModal.style.display = 'none';
+        }
+
+        // --- Initial Renders and State Load ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadUserState(); // Load user state from local storage on page load
+            updateUI(); // Update UI based on loaded state
+            
+            // Render a subset of JILI games on the homepage
+            const featuredJiliGames = jiliGames.slice(0, 2);
+            renderGames(featuredJiliGames, jiliGamesGrid);
+            
+            // Render all JILI games on their respective page
+            renderGames(jiliGames, jiliProductsGrid);
+
+            // Render all Pragmatic Play games on their respective page
+            renderGames(pragmaticGames, pragmaticplayProductsGrid);
+        });
+    </script>
+</body>
+</html>
